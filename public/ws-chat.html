@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentsChain Chat Console</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+    :root {
+      --bg-0: #f8fafc;
+      --bg-1: #eef2ff;
+      --bg-2: #e0f2fe;
+      --card: #ffffffcc;
+      --line: #dbe3f0;
+      --text: #111827;
+      --muted: #4b5563;
+      --brand: #0f3fd9;
+      --brand-2: #0a2c96;
+      --ok: #0f9d58;
+      --warn: #b45309;
+      --bad: #b42318;
+      --chat-bg: #f6f8fc;
+      --assistant: #ecf2ff;
+      --user: #102a72;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -20%, #dbeafe 0%, transparent 60%),
+        radial-gradient(1000px 500px at 100% 0%, #e0f2fe 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      padding: 20px;
+    }
+
+    .shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .top {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, #ffffffa6, #eff6ff66);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 0 0 4px #94a3b833;
+    }
+
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px #0f9d5833; }
+    .dot.bad { background: var(--bad); box-shadow: 0 0 0 4px #b4231833; }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 680px;
+    }
+
+    .left {
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--chat-bg);
+    }
+
+    .controls {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .field { min-width: 0; }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid #cfd8e8;
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: #8db2ff;
+      box-shadow: 0 0 0 3px #3b82f61a;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .12s ease, background .15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+    .btn.soft { background: #fff; border-color: #cfd8e8; color: #1f2937; }
+
+    .chat {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble {
+      max-width: min(86%, 760px);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid transparent;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .bubble.user {
+      margin-left: auto;
+      background: var(--user);
+      color: #fff;
+      border-top-right-radius: 6px;
+    }
+
+    .bubble.assistant {
+      margin-right: auto;
+      background: var(--assistant);
+      color: #0f172a;
+      border-color: #d8e4ff;
+      border-top-left-radius: 6px;
+    }
+
+    .composer {
+      border-top: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+
+    .right {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+    }
+
+    .panel {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      color: #0f172a;
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+
+    .log {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      font-family: "IBM Plex Mono", Consolas, monospace;
+      background: #0a1022;
+      color: #c7d2fe;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--warn);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .mini {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini input[type="checkbox"] { transform: translateY(1px); }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .left { border-right: none; }
+      .right { border-top: 1px solid var(--line); min-height: 280px; }
+      .controls { grid-template-columns: 1fr; }
+      .composer { grid-template-columns: 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top">
+      <div class="title">
+        <span id="dot" class="dot bad"></span>
+        <span>AgentsChain Chat Console</span>
+      </div>
+      <div class="meta">
+        <span id="statusText">状态: 未连接</span>
+        <span id="closeInfo">上次关闭: -</span>
+        <span id="uptime">连接时长: 0s</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section class="left">
+        <div class="controls">
+          <div class="field">
+            <label for="baseUrl">WebSocket 基础地址</label>
+            <input id="baseUrl" type="text" value="ws://127.0.0.1:8080/chat/completion" />
+          </div>
+          <div class="field">
+            <label for="agentId">Agent ID</label>
+            <input id="agentId" type="text" value="lookup" />
+          </div>
+          <button id="connectBtn" class="btn primary">连接</button>
+          <button id="disconnectBtn" class="btn soft">断开</button>
+        </div>
+
+        <div id="chat" class="chat"></div>
+
+        <div class="composer">
+          <input id="message" type="text" placeholder="输入消息，例如：你好，介绍一下你自己" />
+          <button id="sendBtn" class="btn primary">发送</button>
+          <button id="clearBtn" class="btn soft">清空</button>
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="panel">
+          <h3>连接诊断</h3>
+          <div>如果“连接后立刻断开”，请看日志中的 close code/reason。</div>
+          <div class="mini">
+            <label><input id="autoReconnect" type="checkbox" /> 自动重连</label>
+            <label><input id="traceTokens" type="checkbox" /> 输出 token 日志</label>
+            <label>日志上限 <input id="logLimit" type="number" min="50" max="2000" step="50" value="300" style="width:88px;padding:4px 6px;border-radius:8px;border:1px solid #cfd8e8;" /> 行</label>
+          </div>
+          <div class="hint">常见原因: 后端报错退出、模型不可用、服务被重启。</div>
+        </div>
+        <pre id="log" class="log"></pre>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const chatEl = $("chat");
+    const logEl = $("log");
+    const statusTextEl = $("statusText");
+    const closeInfoEl = $("closeInfo");
+    const uptimeEl = $("uptime");
+    const dotEl = $("dot");
+
+    let ws = null;
+    let assistantBubble = null;
+    let connectedAt = 0;
+    let uptimeTimer = null;
+    let manualClose = false;
+    let reconnectTimer = null;
+    const logLines = [];
+    const chatMaxBubbles = 120;
+
+    function now() {
+      return new Date().toLocaleTimeString();
+    }
+
+    function log(msg) {
+      const limitRaw = Number($("logLimit")?.value || 300);
+      const limit = Number.isFinite(limitRaw) ? Math.min(2000, Math.max(50, limitRaw)) : 300;
+      logLines.push(`[${now()}] ${msg}`);
+      if (logLines.length > limit) {
+        logLines.splice(0, logLines.length - limit);
+      }
+      logEl.textContent = logLines.join("\n");
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setConnectedUI(connected) {
+      if (connected) {
+        dotEl.className = "dot ok";
+        statusTextEl.textContent = "状态: 已连接";
+      } else {
+        dotEl.className = "dot bad";
+        statusTextEl.textContent = "状态: 已断开";
+      }
+    }
+
+    function startUptime() {
+      stopUptime();
+      connectedAt = Date.now();
+      uptimeTimer = setInterval(() => {
+        const sec = Math.max(0, Math.floor((Date.now() - connectedAt) / 1000));
+        uptimeEl.textContent = `连接时长: ${sec}s`;
+      }, 1000);
+    }
+
+    function stopUptime() {
+      if (uptimeTimer) clearInterval(uptimeTimer);
+      uptimeTimer = null;
+      uptimeEl.textContent = "连接时长: 0s";
+    }
+
+    function addBubble(role, text) {
+      const div = document.createElement("div");
+      div.className = `bubble ${role}`;
+      div.textContent = text || "";
+      chatEl.appendChild(div);
+      while (chatEl.children.length > chatMaxBubbles) {
+        chatEl.removeChild(chatEl.firstElementChild);
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    function buildWsUrl() {
+      const base = $("baseUrl").value.trim().replace(/\/+$/, "");
+      const agentId = $("agentId").value.trim();
+      return `${base}/${agentId}`;
+    }
+
+    function cleanupSocket() {
+      if (!ws) return;
+      ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+      ws = null;
+    }
+
+    function scheduleReconnect() {
+      if (!$("autoReconnect").checked || manualClose) return;
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, 1500);
+      log("1.5s 后自动重连...");
+    }
+
+    function connect() {
+      const url = buildWsUrl();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        log("已连接，无需重复连接");
+        return;
+      }
+      manualClose = false;
+      assistantBubble = null;
+      log(`连接中: ${url}`);
+      ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        setConnectedUI(true);
+        startUptime();
+        log("连接成功");
+      };
+
+      ws.onmessage = (event) => {
+        const raw = event.data;
+        try {
+          const data = JSON.parse(raw);
+          if (data.action === "token") {
+            if (!assistantBubble) assistantBubble = addBubble("assistant", "");
+            assistantBubble.textContent += data.outputs || "";
+            chatEl.scrollTop = chatEl.scrollHeight;
+            if ($("traceTokens").checked) log(`[token] ${data.outputs || ""}`);
+            return;
+          }
+          if (data.action === "llm_start") {
+            assistantBubble = addBubble("assistant", "");
+          }
+          log(`[${data.action}] ${data.outputs || ""}`);
+        } catch {
+          if (raw === "Welcome!") {
+            log("[server] Welcome!");
+          } else {
+            log(`[message] ${raw}`);
+          }
+        }
+      };
+
+      ws.onerror = () => {
+        log("连接异常: 请检查后端终端日志");
+      };
+
+      ws.onclose = (ev) => {
+        setConnectedUI(false);
+        stopUptime();
+        closeInfoEl.textContent = `上次关闭: code=${ev.code}, reason=${ev.reason || "none"}, clean=${ev.wasClean}`;
+        log(`连接关闭: code=${ev.code}, reason=${ev.reason || "none"}, clean=${ev.wasClean}`);
+        cleanupSocket();
+        scheduleReconnect();
+      };
+    }
+
+    function disconnect() {
+      manualClose = true;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (!ws) return;
+      ws.close(1000, "manual close");
+    }
+
+    function sendMessage() {
+      const text = $("message").value.trim();
+      if (!text) return;
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("未连接，无法发送");
+        return;
+      }
+      addBubble("user", text);
+      assistantBubble = null;
+      ws.send(text);
+      $("message").value = "";
+      $("message").focus();
+    }
+
+    function clearAll() {
+      chatEl.innerHTML = "";
+      logLines.length = 0;
+      logEl.textContent = "";
+      assistantBubble = null;
+    }
+
+    $("connectBtn").addEventListener("click", connect);
+    $("disconnectBtn").addEventListener("click", disconnect);
+    $("sendBtn").addEventListener("click", sendMessage);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("message").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+    window.addEventListener("beforeunload", () => {
+      manualClose = true;
+      if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000, "page unload");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+langchain
+langchainhub
+openai
+langchain_openai
+duckduckgo-search
+python-dotenv
+fastapi
+uvicorn
+gunicorn
+pymongo
+pyowm
+loguru
+wikipedia
+tiktoken
+chromadb
+sentence_transformers
+python-multipart

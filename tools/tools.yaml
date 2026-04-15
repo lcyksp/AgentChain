@@ -1,0 +1,12 @@
+ddg_search:
+  endpoint: tools.ddg
+  classname: DuckDuckGoSearchRun
+tavily:
+  endpoint: langchain_community.tools.tavily_search
+  classname: TavilySearchResults
+weather:
+  endpoint: tools.weather
+  classname: WeatherTool
+rag:
+  endpoint: tools.rag
+  classname: RagRun
