@@ -307,6 +307,7 @@
           <div class="mini">
             <label><input id="autoReconnect" type="checkbox" /> 自动重连</label>
             <label><input id="traceTokens" type="checkbox" /> 输出 token 日志</label>
+            <label><input id="renderTokens" type="checkbox" /> 渲染 token 到聊天气泡</label>
             <label>日志上限 <input id="logLimit" type="number" min="50" max="2000" step="50" value="300" style="width:88px;padding:4px 6px;border-radius:8px;border:1px solid #cfd8e8;" /> 行</label>
           </div>
           <div class="hint">常见原因: 后端报错退出、模型不可用、服务被重启。</div>
@@ -386,6 +387,19 @@
       return div;
     }
 
+    function sanitizeAssistantText(text) {
+      if (!text) return "";
+      let t = String(text);
+      t = t.replace(/```/g, "").trim();
+      const finalIdx = t.toLowerCase().lastIndexOf("final answer:");
+      if (finalIdx >= 0) {
+        t = t.slice(finalIdx + "final answer:".length).trim();
+      }
+      t = t.replace(/^\s*Thought:[\s\S]*?\n/i, "").trim();
+      t = t.replace(/^["'`]+|["'`]+$/g, "").trim();
+      return t;
+    }
+
     function buildWsUrl() {
       const base = $("baseUrl").value.trim().replace(/\/+$/, "");
       const agentId = $("agentId").value.trim();
@@ -430,14 +444,29 @@
         try {
           const data = JSON.parse(raw);
           if (data.action === "token") {
-            if (!assistantBubble) assistantBubble = addBubble("assistant", "");
-            assistantBubble.textContent += data.outputs || "";
-            chatEl.scrollTop = chatEl.scrollHeight;
+            if ($("renderTokens").checked) {
+              if (!assistantBubble) assistantBubble = addBubble("assistant", "");
+              assistantBubble.textContent += data.outputs || "";
+              chatEl.scrollTop = chatEl.scrollHeight;
+            }
             if ($("traceTokens").checked) log(`[token] ${data.outputs || ""}`);
             return;
           }
           if (data.action === "llm_start") {
-            assistantBubble = addBubble("assistant", "");
+            if ($("renderTokens").checked) {
+              assistantBubble = addBubble("assistant", "");
+            } else {
+              assistantBubble = null;
+            }
+          }
+          if (data.action === "on_agent_finish") {
+            const cleaned = sanitizeAssistantText(data.outputs || "");
+            if (!assistantBubble) {
+              assistantBubble = addBubble("assistant", cleaned);
+            } else {
+              assistantBubble.textContent = cleaned;
+            }
+            chatEl.scrollTop = chatEl.scrollHeight;
           }
           log(`[${data.action}] ${data.outputs || ""}`);
         } catch {

@@ -16,22 +16,14 @@ Can be customized and created according to specific needs, intelligent body AI A
 
 Engineering AI technology, combined with the specific business of enterprises and teams, to promote the AI project really landing.
 
-[官网](https://appchain.ai) / [bilibili](https://space.bilibili.com/3546377294449206) / [Twitter](https://twitter.com/AppChainAI)
 
 </div>
-
-![cover](./public/banner.png)
 
 # AgentsChain
 
 ## Overview
 
-AgentsChain is an open source framework for building autonomous language agents to meet the customization needs within enterprises. The framework is carefully designed to support important functions including long-term short-term memory, tool usage, and multi-agent communication. To create an agent, simply fill out the configuration file in natural language and deploy it in the terminal or backend service. At the same time, you can also write extension tools yourself to achieve the ability to call external interfaces.
-
-## 📢 Updates
-
-[x] 2023.11.11 Release the first demo
-[x] 2024.3.25 Compatible with LangChain version 0.1.x
+AgentsChain is an open source framework for building autonomous language agents to meet the customization needs within enterprises. The framework is carefully designed to support important functions including long-term short-term memory, tool usage, and multi-agent communication. To create an agent, simply fill out the configuration file in natural language and deploy it in the terminal or backend service. At the same time, you can also write extension tools yourself to achieve the ability to call external interfaces
 
 ## 💡 Highlights
 
@@ -89,7 +81,3 @@ JCloud deployment using JinaAI
 ```shell
 lc-serve deploy jcloud --app main:app --secrets .env
 ```
-
-## 🖥️ Vue frontend
-
-[AgentsChain-Vue](https://github.com/lalolv/AgentsChain-Vue)

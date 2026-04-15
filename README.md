@@ -16,11 +16,8 @@
 
 把 AI 技术工程化，结合企业和团队特定业务，促进 AI 项目真正落地。
 
-[官网](https://appchain.ai) / [bilibili](https://space.bilibili.com/3546377294449206) / [Twitter](https://twitter.com/AppChainAI)
-
 </div>
 
-![cover](./public/banner.png)
 
 # 🤖 AgentsChain 智能体
 
@@ -63,11 +60,6 @@ AgentsChain 是一个用于构建自治语言代理的开源框架，以满足�
     - 本地化部署不受网络延迟和稳定性的影响，提高了使用效率。
 
 总之，本地化私有模型通过在企业内部处理数据，提供完全的数据和模型控制权，以及提供模型优化和定制的功能，最大程度地保证了数据的安全性和隐私性。
-
-## 📢 Updates
-
-- [x] 2023.11.11 发布第一个 Demo
-- [x] 2024.3.25 兼容 LangChain 的 0.1.x 版本
 
 ## 💡 Highlights 亮点
 
@@ -125,7 +117,3 @@ gcloud run deploy dox-api --source .
 ```shell
 lc-serve deploy jcloud --app main:app --secrets .env
 ```
-
-## 🖥️ Vue 前端
-
-[AgentsChain-Vue](https://github.com/lalolv/AgentsChain-Vue)

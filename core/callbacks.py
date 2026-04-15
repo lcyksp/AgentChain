@@ -23,6 +23,15 @@ class ChatStreamCallbackHandler(AsyncCallbackHandler):
         except Exception as e:
             logger.error(f"[ws_send_error] {e}")
 
+    def _sanitize_final_output(self, text: str) -> str:
+        t = str(text or "").replace("```", "").strip()
+        marker = "final answer:"
+        idx = t.lower().rfind(marker)
+        if idx >= 0:
+            t = t[idx + len(marker):].strip()
+        t = t.strip("`\"' ").strip()
+        return t
+
     async def on_error(self, error, **_):
         err_msg = str(error)
         logger.error(f"[on_error] {err_msg}")
@@ -109,7 +118,8 @@ class ChatStreamCallbackHandler(AsyncCallbackHandler):
     async def on_agent_finish(self, finish: AgentFinish, **kwargs: Any) -> Any:
         ret = finish.return_values
         logger.info("[on_agent_finish]")
-        await self._safe_send(StreamOutput(action="on_agent_finish", outputs=ret.get("output", ""))._asdict())
+        final_output = self._sanitize_final_output(ret.get("output", ""))
+        await self._safe_send(StreamOutput(action="on_agent_finish", outputs=final_output)._asdict())
 
     async def on_retriever_start(
         self,
