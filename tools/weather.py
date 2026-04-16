@@ -62,9 +62,15 @@ class WeatherTool(BaseTool):
             raise TypeError("location must be a string")
         
         # 获取环境变量中的 api key
-        openweathermap_api_key = get_from_env(
-            "openweathermap_api_key", "OPENWEATHERMAP_API_KEY"
-        )
+        try:
+            openweathermap_api_key = get_from_env(
+                "openweathermap_api_key", "OPENWEATHERMAP_API_KEY"
+            )
+        except Exception:
+            return (
+                "Weather tool is not configured: missing OPENWEATHERMAP_API_KEY. "
+                "Please set the key or use web search for weather."
+            )
         
         owm = OWM(openweathermap_api_key)
         mgr = owm.weather_manager()

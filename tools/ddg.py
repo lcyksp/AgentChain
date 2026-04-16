@@ -26,23 +26,31 @@ class DuckDuckGoSearchRun(BaseTool):
 
     def get_snippets(self, query: str) -> List[str]:
         """Run query through DuckDuckGo and return concatenated results."""
+        snippets: List[str] = []
+        # Force non-auto backend to avoid unstable auto path/rate-limit behavior.
+        for backend in ("html", "lite"):
+            try:
+                with DDGS() as ddgs:
+                    results = ddgs.text(
+                        query,
+                        region=self.region,
+                        safesearch=self.safesearch,
+                        timelimit=self.time,
+                        backend=backend,
+                    )
+                    if results is None:
+                        continue
+                    for res in results:
+                        if res is not None:
+                            snippets.append(res.get("body", ""))
+                        if len(snippets) >= self.max_results:
+                            break
+                if snippets:
+                    return snippets
+            except Exception:
+                continue
 
-        with DDGS() as ddgs:
-            results = ddgs.text(
-                query,
-                region=self.region,
-                safesearch=self.safesearch,
-                timelimit=self.time,
-            )
-            if results is None:
-                return ["No good DuckDuckGo Search Result was found"]
-            snippets = []
-            for i, res in enumerate(results, 1):
-                if res is not None:
-                    snippets.append(res["body"])
-                if len(snippets) == self.max_results:
-                    break
-        return snippets
+        return ["DuckDuckGo search is temporarily unavailable or rate limited."]
 
     def _run(
         self,
